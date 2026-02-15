@@ -1,0 +1,11 @@
+[2] text_strings_set          :    7 : 2026-02-15  10:38:05                     
+================================================================================
+Running: String length                                          36.761 ms [PASS]
+Running: String copy                                             2.563 ms [PASS]
+Running: String concat                                           1.866 ms [PASS]
+Running: String compare                                          3.095 ms [PASS]
+Running: String format                                           2.219 ms [PASS]
+Running: String dupe                                             1.675 ms [PASS]
+Running: String to array                                         1.758 ms [PASS]
+================================================================================
+[2]     TESTS=  7        PASS=  7        FAIL=  0        SKIP=  0

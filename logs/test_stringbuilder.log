@@ -1,0 +1,14 @@
+[2] text_stringbuilder_set    :   10 : 2026-02-15  10:38:11                     
+================================================================================
+Running: StringBuilder new                                       5.898 ms [PASS]
+Running: StringBuilder append                                    3.633 ms [PASS]
+Running: StringBuilder appendf                                   3.938 ms [PASS]
+Running: StringBuilder clear                                     2.544 ms [PASS]
+Running: StringBuilder capacity growth                           9.471 ms [PASS]
+Running: StringBuilder length                                    3.817 ms [PASS]
+Running: StringBuilder get capacity                              2.744 ms [PASS]
+Running: StringBuilder snew                                      2.758 ms [PASS]
+Running: StringBuilder appendl                                   2.554 ms [PASS]
+Running: StringBuilder set capacity                              2.901 ms [PASS]
+================================================================================
+[2]     TESTS= 10        PASS= 10        FAIL=  0        SKIP=  0

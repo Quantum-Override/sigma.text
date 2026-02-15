@@ -1,0 +1,132 @@
+/*
+ * sigma.text - Memory Compatibility Test
+ * Copyright (c) 2026 David Boarman (BadKraft) and contributors
+ * QuantumOverride [Q|]
+ * ----------------------------------------------
+ * Licensed under GPL v3
+ * ----------------------------------------------
+ * File: test_text_memory_compat.c
+ * Description: Sanity check test verifying sigma.text works with sigma.memory
+ *
+ * This test uses BBS v0.3.0+ per-test overrides (TEST_REQUIRES/TEST_INCLUDES)
+ * to link with sigma.memory.o instead of the default sigma.core.alloc.o.
+ *
+ * Compatibility is already guaranteed by the Allocator abstraction - this test
+ * provides explicit verification for peace-of-mind.
+ *
+ * Run with: ctest text_memory_compat
+ */
+#include <sigma.memory/memory.h>
+#include <sigtest/sigtest.h>
+#include <string.h>
+#include "strings.h"
+
+void set_config_compat(FILE **log_stream) {
+    *log_stream = fopen("logs/test_text_memory_compat.log", "w");
+}
+
+void set_teardown_compat(void) {
+    // No teardown needed
+}
+
+// Test String operations with scoped memory
+void test_string_with_scoped_memory(void) {
+    scope_push();
+
+    string str1 = "Hello";
+    string str2 = " World";
+    string result = String.concat(str1, str2);
+
+    Assert.isNotNull(result, "String concat should work with scope");
+    Assert.areEqual(&(int){0}, &(int){String.compare(result, "Hello World")}, INT,
+                    "String concat result mismatch");
+
+    // Result should be disposed normally since we're using Allocator
+    String.dispose(result);
+
+    scope_pop();  // Cleanup scope allocations
+}
+
+// Test StringBuilder with scoped memory
+void test_stringbuilder_with_scoped_memory(void) {
+    scope_push();
+
+    string_builder sb = StringBuilder.new(64);
+    Assert.isNotNull(sb, "StringBuilder creation should work with scope");
+
+    StringBuilder.append(sb, "Test");
+    StringBuilder.appendf(sb, " %d", 123);
+
+    string result = StringBuilder.toString(sb);
+    Assert.areEqual(&(int){0}, &(int){String.compare(result, "Test 123")}, INT,
+                    "StringBuilder result mismatch");
+
+    String.dispose(result);
+    StringBuilder.dispose(sb);
+
+    scope_pop();
+}
+
+// Test mixed allocations
+void test_mixed_allocations(void) {
+    scope_push();
+
+    // Use String functions (via Allocator)
+    string s1 = String.dupe("Hello");
+    Assert.isNotNull(s1, "String dupe should work");
+
+    // Use scope_alloc directly
+    string s2 = scope_alloc(20);
+    strcpy(s2, " World");
+
+    // Combine them
+    string result = String.concat(s1, s2);
+    Assert.areEqual(&(int){0}, &(int){String.compare(result, "Hello World")}, INT,
+                    "Mixed allocation concat mismatch");
+
+    String.dispose(s1);
+    String.dispose(result);
+    // s2 will be cleaned up by scope_pop
+
+    scope_pop();
+}
+
+// Test format with scoped memory
+void test_format_with_scope(void) {
+    scope_push();
+
+    string formatted = String.format("Value: %d, Name: %s", 42, "Test");
+    Assert.isNotNull(formatted, "String format should work with scope");
+    Assert.areEqual(&(int){0}, &(int){String.compare(formatted, "Value: 42, Name: Test")}, INT,
+                    "Format result mismatch");
+
+    String.dispose(formatted);
+
+    scope_pop();
+}
+
+// Test to_array with scope
+void test_to_array_with_scope(void) {
+    scope_push();
+
+    string original = "Test string";
+    char *arr = String.to_array(original);
+
+    Assert.isNotNull(arr, "to_array should work with scope");
+    Assert.areEqual(&(int){0}, &(int){strcmp(original, arr)}, INT, "to_array result mismatch");
+
+    Allocator.dispose(arr);
+
+    scope_pop();
+}
+
+// Register tests
+__attribute__((constructor)) void init_memory_compat_tests(void) {
+    testset("text_memory_compat_set", set_config_compat, set_teardown_compat);
+
+    testcase("String with scoped memory", test_string_with_scoped_memory);
+    testcase("StringBuilder with scoped memory", test_stringbuilder_with_scoped_memory);
+    testcase("Mixed allocations", test_mixed_allocations);
+    testcase("Format with scope", test_format_with_scope);
+    testcase("to_array with scope", test_to_array_with_scope);
+}

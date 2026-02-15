@@ -1,0 +1,9 @@
+[2] text_memory_compat        :    5 : 2026-02-15  10:37:55                     
+================================================================================
+Running: Basic string operations                                 5.490 ms [PASS]
+Running: StringBuilder operations                                4.896 ms [PASS]
+Running: String duplication                                      2.078 ms [PASS]
+Running: String formatting                                       2.298 ms [PASS]
+Running: Multiple allocations                                   36.783 ms [PASS]
+================================================================================
+[2]     TESTS=  5        PASS=  5        FAIL=  0        SKIP=  0
