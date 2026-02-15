@@ -12,7 +12,7 @@
  * to link with sigma.memory.o instead of the default sigma.core.alloc.o.
  *
  * Compatibility is guaranteed by the Allocator abstraction:
- * - sigma.text uses: Allocator.alloc/dispose throughout  
+ * - sigma.text uses: Allocator.alloc/dispose throughout
  * - sigma.core.alloc: minimal malloc wrapper
  * - sigma.memory: full memory management system
  * Both implement the same Allocator interface, so code works with either.
